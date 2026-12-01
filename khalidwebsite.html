@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grievance Root-Cause Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@500;700;800&family=Noto+Sans:wght@400;500;700&display=swap">
+<style>
+/* ===== Design tokens: dark by default, light via toggle ===== */
+:root{--bg:#f4f2ed;--card:#fdfcfa;--bd:#d9d5cb;--tx:#1f2421;--mu:#5a5e58;--am:#b45500;--amt:#ffffff;--hot:#c0292f;--ok:#1b7a3d;--hd:#faf8f4;--hdt:#1f2421;--hdm:rgba(31,36,33,.74);--hdf:rgba(31,36,33,.07);--hdl:rgba(31,36,33,.2);--nv:#0f5132;--sh:0 1px 4px rgba(40,35,25,.15);
+--fd:"Public Sans","Segoe UI",system-ui,sans-serif;--fb:"Noto Sans",system-ui,"Segoe UI",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#050505;--card:#111111;--bd:#2a2a2a;--tx:#f0f0f0;--mu:#a8a8a8;--am:#ffa733;--amt:#1b1200;--hot:#ff6b78;--ok:#3fd28c;--hd:#0b0b0b;--hdt:#f4f4f4;--hdm:rgba(255,255,255,.8);--hdf:rgba(255,255,255,.08);--hdl:rgba(255,255,255,.2);--nv:#1f8a58;--sh:0 4px 14px rgba(0,0,0,.6)}
+*{box-sizing:border-box}html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px));scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 var(--fb);color:var(--tx);overflow-x:hidden;
+background:radial-gradient(900px 520px at 85% -8%,rgba(124,92,255,.30),transparent),radial-gradient(700px 420px at 0 12%,rgba(255,184,48,.13),transparent),var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:49}
+h1,h2,h3{font-family:var(--fd);line-height:1.1;margin:0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:8px}h3{font-size:18px}
+a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+section{padding:36px 0}.sub{color:var(--mu);max-width:64ch;margin:0 0 16px}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+/* nav */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+nav .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.logo{display:flex;gap:8px;align-items:center;font:800 17px var(--fd);white-space:nowrap;text-decoration:none}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;-webkit-overflow-scrolling:touch}.links::-webkit-scrollbar{display:none}.links a{padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--mu);font-size:14px;white-space:nowrap}
+.links a:hover{background:var(--card);color:var(--tx)}
+.links a.on{background:var(--card);color:var(--am);box-shadow:inset 0 -2px var(--am)}
+/* phones: logo and buttons on the first row, full-width swipeable links on the second */
+@media(max-width:760px){html{scroll-padding-top:calc(112px + env(safe-area-inset-top,0px))}nav .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;row-gap:2px}.logo{margin-right:auto}.links{order:3;flex:0 0 100%;scroll-snap-type:x proximity}.links a{scroll-snap-align:center;padding:10px 14px}}
+button{font:700 15px var(--fb);cursor:pointer;border-radius:10px;padding:11px 18px;min-height:44px;border:1px solid var(--bd);background:var(--card);color:var(--tx);transition:transform .15s,box-shadow .2s,background .2s}
+button:hover{transform:translateY(-2px);box-shadow:var(--sh)}button:active{transform:scale(.97)}
+button.p{background:linear-gradient(135deg,var(--am),#ff8a3d);color:#1b1200;border:0}
+/* hero */
+.hero{padding:56px 0 24px}.eyebrow{color:var(--am);font-weight:700;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+.hero h1{font-size:clamp(38px,8vw,76px);font-weight:800;max-width:14ch;margin:10px 0 14px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--am),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(17px,2.4vw,21px);color:var(--mu);max-width:56ch}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+.cnts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.cnts div{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(10px)}
+.cnts b{display:block;font:800 clamp(34px,6vw,48px)/1 var(--fd)}.cnts span{color:var(--mu);font-size:14px}
+.strip{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-top:20px}
+.strip div{padding:16px;border-radius:16px;border:1px solid var(--bd);background:var(--card)}
+.strip .a{border-left:5px solid var(--hot)}.strip .b{border-left:5px solid var(--ok)}.strip small{color:var(--mu)}
+.strip .arr{display:flex;align-items:center;font-size:28px;color:var(--am);border:0;background:none;padding:0}
+@media(max-width:700px){.strip{grid-template-columns:1fr}.strip .arr{transform:rotate(90deg);justify-content:center}}
+/* panels */
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;box-shadow:var(--sh);backdrop-filter:blur(12px)}
+.sc{overflow-x:auto}.legend,.lg{font-size:13px;color:var(--mu)}
+.insight{border-left:5px solid var(--am);background:linear-gradient(135deg,color-mix(in srgb,var(--am) 14%,transparent),var(--card))}
+.insight ul{margin:8px 0 0;padding-left:20px}.insight li{margin:6px 0}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.k{position:relative;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--bd);transition:transform .2s}.k:hover{transform:translateY(-3px)}
+.k b{display:block;font:800 32px/1.1 var(--fd);margin-top:8px}.k>span{color:var(--mu);font-size:14px}.kt{display:flex;justify-content:space-between;align-items:center}
+.ico{font-size:22px}.dl{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.dl.up{color:var(--hot);background:color-mix(in srgb,var(--hot) 16%,transparent)}.dl.dn{color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}.dl.fl{color:var(--mu);background:var(--card)}
+.sp{width:100%;height:28px;margin-top:6px;color:var(--am)}
+.slide{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.slide input{flex:1;min-width:160px;accent-color:var(--am)}
+/* heatmap + ward */
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+table{border-collapse:separate;border-spacing:3px;width:100%;min-width:560px}
+th{font-size:12px;color:var(--mu);font-weight:700;padding:6px}th:first-child,td:first-child{text-align:left}
+td{text-align:center;padding:10px 6px;border-radius:8px;font-weight:700;font-size:14px}
+td.h{cursor:pointer;transition:transform .15s}td.h:hover{transform:scale(1.12)}td.hi{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+td.t,th.t{color:var(--mu);background:var(--card)}
+.lg{display:flex;gap:8px;align-items:center;margin-top:10px}.lg i{height:10px;flex:1;max-width:220px;border-radius:5px;background:linear-gradient(90deg,transparent,var(--hot));border:1px solid var(--bd)}
+.wr{display:grid;grid-template-columns:28px 1fr 40px;gap:8px;align-items:center;margin:10px 0}.wr .n{font:800 18px var(--fd);color:var(--am)}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;transition:width .8s cubic-bezier(.2,.8,.2,1);animation:grow 1s}
+@keyframes grow{from{width:0}}
+/* chart */
+.ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease}#trend.in .ln{stroke-dashoffset:0}
+.ar{opacity:0;transition:opacity 1s .7s}#trend.in .ar{opacity:1}
+/* cause cards */
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.cc{padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh)}
+.cht{display:flex;gap:14px;align-items:center}.ring{width:72px;height:72px;flex:none}.rg{animation:ring 1.2s ease}
+@keyframes ring{from{stroke-dasharray:0 163.4}}
+.dept{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--am) 16%,transparent);color:var(--am)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);margin:8px 4px 0 0}
+.fix{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 13%,transparent);border-left:4px solid var(--ok)}
+.fix small{display:block;color:var(--mu);margin-top:6px}
+/* simulator */
+.sl{display:grid;grid-template-columns:minmax(0,1.2fr) 1.4fr 48px;gap:10px;align-items:center;padding:6px 0}.sl input{width:100%;accent-color:var(--am)}
+@media(max-width:700px){.sl{grid-template-columns:1fr 1fr}}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.big3 div{padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--bd)}
+.big3 b{display:block;font:800 clamp(24px,3.2vw,34px)/1.1 var(--fd);color:var(--ok);white-space:nowrap}
+.big3 div{min-width:0}.big3 div:last-child{grid-column:1/-1}.big3 span{font-size:13px;color:var(--mu)}
+.ba{display:grid;grid-template-columns:60px 1fr 50px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+/* checker */
+textarea,select,input[type=file]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}textarea{width:100%;min-height:76px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.vd{margin-top:14px;padding:16px;border-radius:16px;border:1px solid var(--bd);background:var(--bg)}
+.vd.bad{border-left:6px solid var(--hot)}.vd.good{border-left:6px solid var(--ok)}
+.ban{font:800 22px var(--fd)}.vd.bad .ban{color:var(--hot)}.vd.good .ban{color:var(--ok)}
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dot{padding:4px 9px;border-radius:8px;border:1px solid var(--bd);font-size:12px}.dot.r{border-color:var(--hot)}.dot.x{background:var(--hot);color:#fff}
+/* how / impact */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s}
+.steps div{padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--bd);counter-increment:s}
+.steps div::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--am);color:#1b1200;font:800 16px var(--fd);margin-bottom:10px}
+.im{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.im div{padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--bd)}
+.im b{font:800 34px var(--fd);color:var(--am);display:block}
+/* data studio: dropzone, dataset health, preview */
+#data .ds{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}@media(max-width:860px){#data .ds{grid-template-columns:1fr}}
+.dz{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:220px;padding:24px;text-align:center;border-radius:20px;cursor:pointer;border:2px dashed var(--am);background:repeating-linear-gradient(135deg,transparent 0 12px,color-mix(in srgb,var(--am) 7%,transparent) 12px 24px),var(--card);transition:transform .2s,box-shadow .2s}
+.dz:hover,.dz.over{transform:scale(1.015);box-shadow:0 0 0 6px color-mix(in srgb,var(--am) 18%,transparent)}.dz:focus-within{outline:3px solid var(--am);outline-offset:3px}
+.dz input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.dzi{font-size:46px;animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}.dz b{font:800 22px var(--fd)}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.hs div{padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}.hs b{display:block;font:800 18px var(--fd)}.hs span{font-size:12px;color:var(--mu)}
+#pv td,#pv th{text-align:left;font-weight:500}
+footer{padding:28px 0 40px;color:var(--mu);font-size:14px;border-top:1px solid var(--bd)}
+/* drawer, tooltip, demo */
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);z-index:90;background:var(--bg);border-left:1px solid var(--bd);box-shadow:var(--sh);padding:calc(18px + env(safe-area-inset-top,0px)) 18px 24px;overflow-y:auto;visibility:hidden;transform:translateX(105%);transition:transform .35s,visibility .35s}
+.dr.open{visibility:visible;transform:none}.dr ol{list-style:none;margin:12px 0;padding:0 0 0 14px;border-left:2px solid var(--bd)}
+.dr li{position:relative;padding:0 0 14px 14px}.dr li::before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.dr li.r::before{background:var(--am)}.dr li.x::before{background:var(--hot)}.dr em{font-size:12px;color:var(--hot)}
+#tip{position:fixed;z-index:120;pointer-events:none;background:#0b1020;color:#fff;border:1px solid var(--am);padding:6px 10px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .15s;max-width:260px}
+.spot{position:relative;z-index:70;border-radius:20px;box-shadow:0 0 0 100vmax rgba(5,8,20,.74),0 0 0 3px var(--am)}
+.demo{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100;width:min(520px,94vw);padding:16px;border-radius:16px;background:var(--bg);border:1px solid var(--am);box-shadow:var(--sh)}
+.demo[hidden]{display:none}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+/* loading shimmer: a light sweep crosses every card while data re-renders */
+.shim .panel,.shim .cc{position:relative;overflow:hidden}
+.shim .k::after,.shim .panel::after,.shim .cc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--tx) 16%,transparent) 50%,transparent 80%);transform:translateX(-100%);animation:sw .7s ease-out}
+@keyframes sw{to{transform:translateX(100%)}}
+/* ===== Mobile optimisation ===== */
+html{-webkit-text-size-adjust:100%}button,a,label{-webkit-tap-highlight-color:transparent}
+.cg{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.big3{grid-template-columns:repeat(2,1fr)}
+#trend{overflow-x:auto}#trend svg{min-width:520px}
+#heat td:first-child,#heat th:first-child{position:sticky;left:0;z-index:2;background:var(--bg)}
+nav{transition:transform .3s}nav.hide{transform:translateY(-100%)}
+@media(hover:none){button:hover,.k:hover,td.h:hover,.dz:hover{transform:none;box-shadow:none}}
+@media(max-width:600px){
+ .wrap{padding:0 12px}section{padding:26px 0}.panel,.cc{padding:14px;border-radius:16px}
+ .hero{padding:32px 0 16px}.acts button{flex:1 1 140px}
+ .cnts{grid-template-columns:repeat(3,1fr);gap:8px}.cnts div{padding:12px 10px}.cnts b{font-size:26px}.cnts span{font-size:12px;line-height:1.3;display:block}
+ .kg{grid-template-columns:1fr 1fr;gap:10px}.k{padding:12px}.k b{font-size:26px}
+ .sl{grid-template-columns:1fr auto;row-gap:2px}.sl input{grid-column:1/-1;height:32px}.sl b{grid-column:2;grid-row:1}
+ #heat td:first-child{min-width:128px;font-size:13px;white-space:normal}
+ .hs{grid-template-columns:repeat(2,1fr)}.dz{min-height:170px}.ban{font-size:19px}
+ .demo{padding:12px}.dr{width:100vw}}
+/* ===== Official civic look: navy header, tricolour rule, flat white cards ===== */
+body{background:var(--bg)}body::before{background:var(--hd)}
+nav{background:var(--hd);backdrop-filter:none;border-bottom:0;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav::after{content:"";display:block;height:4px;background:linear-gradient(90deg,#ff9933 0 33.3%,#fff 33.3% 66.6%,#138808 66.6%)}
+.logo{color:var(--hdt)}.links a{color:var(--hdm)}.links a:hover{background:var(--hdf);color:var(--hdt)}
+.links a.on{background:var(--hdf);color:var(--hdt);box-shadow:inset 0 -3px #ff9933}
+nav button{background:var(--hdf);color:var(--hdt);border-color:var(--hdl)}nav button.p{background:#ff9933;color:#1b1200;border:0}
+button.p{background:var(--nv);color:#fff;border:0}
+.hero{background:var(--hd);color:var(--hdt);border-bottom:4px solid #ff9933}
+.eyebrow{color:var(--am)}.hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--am)}
+.hero p.lead{color:var(--hdm)}.hero button.p{background:#ff9933;color:#1b1200}
+.cnts div,.strip div{background:var(--card);border-color:var(--hdl);backdrop-filter:none;color:var(--hdt)}.cnts span,.strip small{color:var(--hdm)}
+.strip .a{border-left-color:var(--hot)}.strip .b{border-left-color:var(--ok)}.strip .arr{background:none;border:0;color:var(--am)}
+.panel,.k,.cc,.vd,.cnts div,.strip div,.steps div,.im div,.dz,.demo,.big3 div,.fix,.hs div{border-radius:6px}.panel,.cc{backdrop-filter:none}
+h2{border-left:5px solid #ff9933;padding-left:10px}.steps div::before{color:var(--amt)}
+@media print{.hero{background:#fff;color:#111;border:0}.hero .lead,.cnts span{color:#444}.cnts div{background:#fff;border-color:#bbb;color:#111}.hero h1 em{color:#a05e00}}
+/* ===== Motion: hover, scroll and tap animation ===== */
+button{position:relative;overflow:hidden}
+button::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%)}
+button:hover::after{transform:translateX(120%);transition:transform .6s}
+.links a{position:relative;overflow:hidden;transition:background .2s,color .2s,transform .15s}
+.links a::before{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:#ff9933;transform:scaleX(0);transition:transform .25s}.links a:hover::before{transform:scaleX(1)}
+.logo svg{transition:transform .35s}.logo:hover svg{transform:rotate(-14deg) scale(1.12)}
+.k,.cc,.steps>div,.im>div,.cnts>div,.wr{position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+.k:hover,.cc:hover,.steps>div:hover,.im>div:hover,.cnts>div:hover{transform:translateY(-5px);border-color:var(--am);box-shadow:0 12px 24px rgba(0,0,0,.18)}
+.wr:hover{transform:translateX(5px)}.panel{transition:border-color .25s}.panel:hover{border-color:color-mix(in srgb,var(--am) 55%,var(--bd))}
+td.h{position:relative;overflow:hidden}
+.k:active,.cc:active,.steps>div:active,.im>div:active,.cnts>div:active{transform:scale(.97)}.links a:active{transform:scale(.94)}td.h:active{transform:scale(.88)}
+.rp{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.28;transform:scale(0);animation:rp .65s ease-out forwards}@keyframes rp{to{transform:scale(1);opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.reveal.in:not(.done) :is(.k,.cc,.steps>div,.im>div,.wr){animation:up .6s backwards}
+.hero h1,.hero .lead,.hero .acts,.hero .cnts>div,.hero .strip{animation:up .7s backwards}.hero .lead{animation-delay:.1s}.hero .acts{animation-delay:.2s}.hero .cnts>div:nth-child(1){animation-delay:.3s}.hero .cnts>div:nth-child(2){animation-delay:.4s}.hero .cnts>div:nth-child(3){animation-delay:.5s}.hero .strip{animation-delay:.6s}
+#prog{position:absolute;left:0;top:0;height:3px;width:100%;background:#ff9933;transform-origin:0 50%;transform:scaleX(0)}
+/* ===== Hotspots on phones: no page overflow, compact icon heatmap ===== */
+.two>*,#data .ds>*{min-width:0}
+@media(max-width:860px){.two,#data .ds{grid-template-columns:minmax(0,1fr)}}
+.ik,.ws{display:none}
+@media(max-width:600px){
+ #heat table{min-width:0;border-spacing:2px;table-layout:fixed}
+ #heat th{font-size:11px;padding:4px 0}#heat td{padding:11px 0;font-size:13px}
+ #heat td:first-child,#heat th:first-child{width:34px;min-width:0;text-align:center;font-size:18px;padding:0}
+ #heat .nm,#heat .wf{display:none}#heat .ws{display:inline}
+ .ik{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--mu)}}
+/* ===== Headings in Times New Roman (numbers and body keep the sans fonts) ===== */
+h1,h2,h3{font-family:"Times New Roman",Times,"Liberation Serif",serif}
+h1{font-weight:700;letter-spacing:-.01em}h2{font-size:clamp(27px,4.4vw,38px);font-weight:700}h3{font-size:20px;font-weight:700}
+.pr{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}.ln{stroke-dashoffset:0}.ar{opacity:1}}
+@media print{:root{--bg:#fff;--card:#fff;--bd:#bbb;--tx:#111;--mu:#444;--hot:#c0243a;--ok:#0a7a66;--am:#a05e00;--sh:none}
+body{background:#fff;font-size:12px}body::before,nav,.acts,.strip,.hero p.lead,#how,#simulator,#checker,#data,#impact,footer .noprint,.slide,.dr,.demo,#tip{display:none!important}
+.hero h1{font-size:24px}.hero{padding:8px 0}.reveal{opacity:1;transform:none}.panel,.k,.cc{box-shadow:none;backdrop-filter:none;break-inside:avoid}.ln{stroke-dashoffset:0}.ar{opacity:1}section{padding:10px 0}.pr{display:block;color:#444}}
+</style></head><body>
+<nav><div class="wrap"><a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--am)" stroke-width="3"/><path d="M8 15l4 4 8-9" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round"/></svg>RootCause</a>
+<div class="links"><a href="#overview">Overview</a><a href="#hotspots">Hotspots</a><a href="#trends">Trends</a><a href="#causes">Root Causes</a><a href="#simulator">Simulator</a><a href="#checker">Checker</a><a href="#data">Data</a></div>
+<button id="demoBtn" type="button" class="p">Demo mode</button><button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="eyebrow">Civic-tech · PromptWars × DevLinkHub</div>
+<h1>Stop handling the <em>same complaint</em> twice</h1>
+<p class="lead">Grievance Root-Cause Intelligence reads complaints in bulk, finds why they keep coming back, and tells each department exactly what to fix.</p>
+<div class="acts"><button class="p" type="button" onclick="go('#overview')">See the live demo</button><button type="button" onclick="go('#checker')">Try a complaint</button><button type="button" id="exp" class="noprint">Export report</button></div>
+<div class="cnts" aria-live="polite"><div><b id="c1">0</b><span>Complaints analysed</span></div><div><b id="c2">0%</b><span>Are repeats of an earlier issue</span></div><div><b id="c3">0</b><span>False closures</span></div></div>
+<div class="strip"><div class="a"><small>REACTIVE</small><br><b>Ticket-by-ticket handling</b><br>Close the ticket, wait for the same complaint to return.</div><div class="arr" aria-hidden="true">→</div><div class="b"><small>PREVENTIVE</small><br><b>Root-cause handling</b><br>Find the failing service, fix it once, stop the repeats.</div></div>
+</div></header>
+
+<main class="wrap"><p class="pr">Grievance Root-Cause Intelligence: one-page summary (demo data)</p>
+<section id="overview" class="reveal"><h2>Overview</h2><p class="sub">What the data says right now, in plain English.</p>
+<div class="panel insight" id="insight"></div>
+<div class="panel" style="margin-top:16px"><div class="slide"><label for="win"><b>Time window:</b> last <span id="winv">365</span> days</label><input type="range" id="win" min="14" max="365" value="365"></div><span class="legend">Drag to see how patterns change. Repeats are still judged against the full history. Deltas compare with the previous period of the same length.</span></div>
+<div class="kg" id="kpis"></div></section>
+
+<section id="hotspots" class="reveal"><h2>Hotspots</h2><p class="sub">Repeat complaints by ward and root cause. Click or press Enter on a cell to open its history.</p>
+<div class="two"><div class="panel" id="heatp"><div class="sc" id="heat"></div></div><div class="panel"><h3>Ward risk ranking</h3><p class="legend">Score = repeats + 2 × false closures, scaled to 100.</p><div id="wards"></div></div></div></section>
+
+<section id="trends" class="reveal"><h2>Trends</h2><p class="sub">New complaints versus repeats of an issue already raised in the same ward in the last 60 days.</p>
+<div class="panel" id="trendp"><div id="trend"></div><p class="legend"><span style="color:var(--ok)">●</span> New issue &nbsp; <span style="color:var(--hot)">●</span> Repeat</p></div></section>
+
+<section id="causes" class="reveal"><h2>Root causes and recommended fixes</h2><p class="sub">Ranked by repeat complaints. Every fix targets the service, not the ticket.</p><div class="cg" id="cg"></div></section>
+
+<section id="simulator" class="reveal"><h2>Impact simulator</h2><p class="sub">Set how much of each root cause you could eliminate and see the effect.</p>
+<div class="two" id="simp"><div class="panel"><div class="row" style="margin:0 0 8px"><button class="p" id="best" type="button">Apply best fix plan</button><button id="p0" type="button">Reset</button></div><div id="simsl"></div></div>
+<div class="panel"><div class="big3"><div><b id="s1">0</b><span>Repeat complaints avoided</span></div><div><b id="s2">0</b><span>Rework hours saved</span></div><div><b id="s3">₹0</b><span>Estimated cost saved</span></div></div>
+<div style="margin-top:16px"><div class="ba"><span>Before</span><div class="bar"><i id="bB" style="width:100%;background:var(--hot)"></i></div><b id="nB">0</b></div><div class="ba"><span>After</span><div class="bar"><i id="bA" style="width:100%;background:var(--ok)"></i></div><b id="nA">0</b></div></div>
+<p class="legend">Assumes ₹1,200 and 6 staff-hours of rework per repeat complaint (constants in the code).</p></div></div></section>
+
+<section id="checker" class="reveal"><h2>Complaint checker</h2><p class="sub">Paste an incoming complaint. See its root cause, the ward history, and whether closing it is enough.</p>
+<div class="panel" id="checkp"><div class="row" style="margin:0 0 10px"><span class="legend">Try:</span><button type="button" onclick="ex(0)">Streetlight again</button><button type="button" onclick="ex(1)">Pothole returned</button><button type="button" onclick="ex(2)">Garbage not collected</button></div>
+<textarea id="nt" aria-label="Complaint text"></textarea>
+<div class="row"><select id="nw" aria-label="Ward"></select><button class="p" id="check" type="button">Check complaint</button><button id="add" type="button">Add to dataset</button></div><div id="ver" aria-live="polite"></div></div></section>
+
+<section id="how" class="reveal"><h2>How it works</h2><div class="steps"><div><b>Ingest</b><br>Load complaints from a portal export (CSV) or a live feed.</div><div><b>Classify root cause</b><br>Text is matched to a service-delivery cause and owner.</div><div><b>Detect repeats and false closures</b><br>Same ward, same cause, within 60 days. Closed tickets that reopen are flagged.</div><div><b>Recommend a fix</b><br>Each cause gets a preventive action and a KPI to track.</div></div></section>
+
+<section id="impact" class="reveal"><h2>Impact</h2><p class="sub">Built for municipal bodies: a Smart City command centre or a CPGRAMS-style portal can run it on the exports it already has.</p>
+<div class="im"><div><b id="i1">0%</b>Of tickets today are repeats. Each one is work that root-cause fixes can remove, so resolution gets faster.</div><div><b id="i2">0</b>Closures that did not hold. Preventing them restores citizen trust in the portal.</div><div><b id="i3">0</b>Repeat tickets avoided in this window if the best fix plan is applied (simulator preset).</div></div></section>
+
+<section id="data" class="reveal"><h2>Data studio</h2><p class="sub">Upload a CSV with the columns date, ward, text, status, days. Dates can be YYYY-MM-DD or DD/MM/YYYY. Status is Open or Closed. Days (days to resolve) is optional. You can also drop a file on this section.</p>
+<div class="ds"><label class="dz" id="dz" for="csv"><span class="dzi" aria-hidden="true">📂</span><b>Drop your CSV here</b><span class="legend">or tap to browse. The file stays in your browser.</span><input type="file" id="csv" accept=".csv,text/csv" aria-label="Upload CSV"></label>
+<div class="panel"><h3>Dataset health</h3><div class="hs" id="hs"></div><div class="bar"><i id="hq" style="width:0;background:var(--ok)"></i></div><p class="legend" id="hqt"></p></div></div>
+<div class="panel" style="margin-top:16px"><h3>Or paste CSV text</h3><textarea id="pt" placeholder="date,ward,text,status,days" aria-label="Paste CSV text" style="margin-top:8px"></textarea><div class="row"><button class="p" id="paste" type="button">Analyse pasted CSV</button><button id="reset" type="button">Reload sample data</button></div><p class="legend" id="msg" aria-live="polite"></p>
+<h3 style="margin-top:14px">Preview with detected root cause</h3><div class="sc" id="pv"></div></div>
+<div class="panel" style="margin-top:16px"><h3>Expected format</h3><p style="margin:6px 0"><span class="tag">date</span><span class="tag">ward</span><span class="tag">text</span><span class="tag">status (optional)</span><span class="tag">days (optional)</span></p><pre class="legend" style="overflow-x:auto;margin:8px 0 0">date,ward,text,status,days
+2026-11-02,Ward 3,Garbage not collected for 3 days,Closed,4
+02/11/2026,Ward 1,Pothole on the main road,Open,</pre></div></section></main>
+
+<footer><div class="wrap"><b>Grievance Root-Cause Intelligence</b> · PromptWars × DevLinkHub<br><span style="color:var(--am);font-weight:700">Website made by Khalid Raza Khan</span><br>The complaints shown are generated demo data. Cost and hours are assumptions, not measurements. <span class="noprint">Keyword-based classification runs fully in your browser; nothing is uploaded.</span></div></footer>
+
+<aside class="dr" id="drawer" aria-hidden="true" aria-label="Complaint history"><button id="dclose" type="button">Close ✕</button><div id="dbody"></div></aside>
+<div class="demo" id="demo" hidden role="dialog" aria-label="Guided demo"><b id="dt"></b><p id="dx" style="margin:6px 0 12px"></p><div class="row" style="margin:0"><button id="dp" type="button">Back</button><button class="p" id="dn" type="button">Next</button><button id="dc" type="button">Close</button></div></div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* ===== Config: demo assumptions (edit these) ===== */
+const COST_PER_REPEAT=1200,HRS_PER_REPEAT=6,DAY=864e5,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ===== Root-cause taxonomy: keywords drive classification ===== */
+const C=[
+{id:'pipe',ic:'💧',name:'Ageing pipelines and low pressure',dept:'Water Supply',kw:['water','pipe','leak','tap','pressure','supply'],tpl:['No water supply since morning and very low pressure at the tap.','Pipe leaking on the street for days, water is being wasted.','Dirty water coming from the tap, supply pipe seems damaged.'],root:'Old pipe sections burst or lose pressure, and each leak is patched instead of replaced.',fix:'Survey and replace the worst pipe stretches in hotspot wards, add pressure sensors, and schedule monthly leak audits.',kpi:'Leaks per km of pipe'},
+{id:'road',ic:'🛣️',name:'Poor road repair quality',dept:'Roads and Public Works',kw:['pothole','road','crater','asphalt','patch'],tpl:['Big pothole on the main road, two-wheelers are slipping.','The road patch done last month has broken again, a crater has formed.','Deep pothole near the junction, asphalt has washed out.'],root:'Potholes get thin patches that fail after the first rain, so the same spot is reported again.',fix:'Use cut-and-fill repairs, add a 90-day warranty on every repair, and inspect the spot before closing the ticket.',kpi:'Repairs failing within 90 days'},
+{id:'waste',ic:'🗑️',name:'Missed waste collection schedule',dept:'Sanitation',kw:['garbage','waste','dustbin','bin','sweep','litter'],tpl:['Garbage not collected for three days and the dustbin is full.','Waste lying on the roadside, sweeping has not happened.','Litter piled up near the market, collection van did not come.'],root:'Routes are too long for the vehicles available, so some lanes are skipped in rotation.',fix:'Re-balance routes by waste volume, add GPS tracking on vans, and send residents a pickup confirmation.',kpi:'Missed pickups per route'},
+{id:'power',ic:'⚡',name:'Transformer overload and outages',dept:'Electricity',kw:['power','outage','transformer','voltage','electric','blackout'],tpl:['Power outage every evening, voltage keeps dropping.','Transformer is sparking and there is a blackout in our block.','Low voltage in the evening, electric appliances are not working.'],root:'Local transformers are overloaded at peak hours and trip repeatedly.',fix:'Upgrade transformer capacity in hotspot wards, balance load across feeders, and inspect before peak season.',kpi:'Outage hours per feeder'},
+{id:'drain',ic:'🌧️',name:'Blocked drains before monsoon',dept:'Drainage and Sewerage',kw:['drain','sewer','overflow','waterlog','clog','manhole'],tpl:['Sewer overflowing on the street, the drain is clogged.','Waterlogging near the school every time it rains, drain blocked.','Manhole is open and the drain is overflowing near the market.'],root:'Drains are cleared only after complaints, never before the rains, so they clog again.',fix:'Run a pre-monsoon desilting schedule, cover manholes, and map chronic waterlogging points.',kpi:'Waterlogging events per rain'},
+{id:'light',ic:'💡',name:'Streetlight faults',dept:'Street Lighting',kw:['street light','streetlight','lamp','dark','bulb'],tpl:['Street light is not working and the lane is dark at night.','The lamp post bulb has failed again, it is unsafe after dusk.','Street light flickers and goes off, the whole lane stays dark.'],root:'Failed fittings are swapped like-for-like and the wiring fault is never traced.',fix:'Move to LED fittings, trace the circuit when a light fails twice, and add a fault-reporting QR code on poles.',kpi:'Lights failing twice in 90 days'}];
+const WARDS=['Ward 1','Ward 2','Ward 3','Ward 4','Ward 5','Ward 6'];
+const EX=['Street light on our lane is not working again, it is very dark at night.','The pothole on the main road is back, the patch broke after one rain.','Garbage not collected for days, the dustbin is overflowing and smelly.'];
+let rows=[],ALL=[],MAXT=0,win=365,eff={},lastSt=null,first=true;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const go=s=>document.querySelector(s).scrollIntoView();
+/* ===== Demo data (seeded, so it is the same every load) ===== */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sample(){const r=rng(7),out=[],base=Date.parse('2026-11-30'),hot={pipe:[1,3],road:[0],waste:[2,5],power:[4],drain:[1,2],light:[3]};
+ for(let i=0;i<240;i++){const c=C[Math.floor(r()*C.length)],w=r()<.65?hot[c.id][Math.floor(r()*hot[c.id].length)]:Math.floor(r()*6),d=Math.floor(r()*120),cl=d>6||r()<.3;
+  out.push({date:new Date(base-d*DAY).toISOString().slice(0,10),ward:WARDS[w],text:c.tpl[Math.floor(r()*3)],status:cl?'Closed':'Open',days:cl?1+Math.floor(r()*9):null})}return out}
+/* ===== Core logic: classify, detect repeats and false closures, aggregate ===== */
+function sc(t){t=t.toLowerCase();let b=null,s=0,sum=0;C.forEach(c=>{const n=c.kw.filter(k=>t.includes(k)).length;sum+=n;if(n>s){s=n;b=c}});return{c:b,s,sum}}
+const classify=t=>sc(t).c;
+function analyze(){rows.forEach(x=>{x.c=classify(x.text);x.t=Date.parse(x.date);x.rep=false;x.reopen=false});
+ /* group by cause + ward, then look back only 60 days (fast even for large files) */
+ const g={};[...rows].sort((a,b)=>a.t-b.t).forEach(x=>{if(x.c)(g[x.c.id+'|'+x.ward]=g[x.c.id+'|'+x.ward]||[]).push(x)});
+ Object.values(g).forEach(l=>l.forEach((x,i)=>{for(let j=i-1;j>=0&&x.t-l[j].t<=60*DAY;j--){const p=l[j];x.rep=true;if(p.status==='Closed'&&p.t+(p.days||0)*DAY<=x.t)x.reopen=true}}))}
+function stats(){const st={};C.forEach(c=>{const m=rows.filter(x=>x.c===c),wc={};m.forEach(x=>wc[x.ward]=(wc[x.ward]||0)+1);
+ const top=Object.entries(wc).sort((a,b)=>b[1]-a[1])[0],dd=m.filter(x=>x.days).map(x=>x.days);
+ st[c.id]={n:m.length,rep:m.filter(x=>x.rep).length,reo:m.filter(x=>x.reopen).length,top:top?top[0]:'-',topn:top?top[1]:0,avg:dd.length?dd.reduce((a,b)=>a+b,0)/dd.length:0}});return st}
+/* ===== Small helpers: tween numbers, sparkline, smooth path, delta chip ===== */
+function tw(el,to,f=v=>Math.round(v).toLocaleString('en-IN')){const from=el._v||0;el._v=to;if(RM){el.textContent=f(to);return}const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(s)})(t0)}
+const spark=a=>{const m=Math.max(1,...a);return`<svg class="sp" viewBox="0 0 80 24" aria-hidden="true"><polyline points="${a.map((v,i)=>`${i*80/(a.length-1)},${22-v/m*20}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`};
+const sm=p=>{let d=`M${p[0][0]},${p[0][1]}`;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],m=(a[0]+b[0])/2;d+=`C${m},${a[1]} ${m},${b[1]} ${b[0]},${b[1]}`}return d};
+const sh=w=>{const m=String(w).match(/^ward\s*(\d+)$/i);return m?'W'+m[1]:String(w).slice(0,5)};
+const dl=(c,p)=>{if(!p)return'<em class="dl fl" data-tip="No previous period to compare">—</em>';const v=Math.round((c-p)/p*100);return`<em class="dl ${v>0?'up':v<0?'dn':'fl'}" data-tip="Change vs previous period">${v>0?'▲':v<0?'▼':'■'} ${Math.abs(v)}%</em>`};
+const wk=(fn,W)=>{const a=Array(W).fill(0);ALL.forEach(x=>{const i=Math.floor((MAXT-x.t)/(7*DAY));if(i<W&&fn(x))a[W-1-i]++});return a};
+/* ===== Render: ALL = full history, rows = chosen time window ===== */
+function render(){analyze();ALL=rows;MAXT=ALL.reduce((a,x)=>Math.max(a,x.t),0);
+ const cur=ALL.filter(x=>x.t>MAXT-win*DAY),prev=ALL.filter(x=>x.t<=MAXT-win*DAY&&x.t>MAXT-2*win*DAY);
+ if(!first){document.body.classList.add('shim');setTimeout(()=>document.body.classList.remove('shim'),720)}
+ rows=cur;try{draw(cur,prev)}finally{rows=ALL}health();first=false}
+function draw(cur,prev){
+ const st=stats(),n=cur.length,rep=cur.filter(x=>x.rep).length,reo=cur.filter(x=>x.reopen).length,closed=cur.filter(x=>x.status==='Closed').length;
+ const pn=prev.length,prp=prev.filter(x=>x.rep).length,pro=prev.filter(x=>x.reopen).length,rate=n?rep/n*100:0,prate=pn?prp/pn*100:0;
+ const wards=[...new Set(ALL.map(x=>x.ward))].sort(),ranked=C.slice().sort((a,b)=>st[b.id].rep-st[a.id].rep),worst=ranked[0];
+ const sel=$('nw'),pv=sel.value;sel.innerHTML=wards.map(w=>`<option>${esc(w)}</option>`).join('');if(wards.includes(pv))sel.value=pv;
+ // hero counters use the full dataset
+ const fr=ALL.filter(x=>x.rep).length;tw($('c1'),ALL.length);tw($('c2'),ALL.length?fr/ALL.length*100:0,v=>Math.round(v)+'%');tw($('c3'),ALL.filter(x=>x.reopen).length);
+ // heat counts
+ const cnt={},tc={},wr={},wo={},wt={};let mx=1;
+ cur.forEach(x=>{if(!x.c)return;const k=x.c.id+'|'+x.ward;tc[k]=(tc[k]||0)+1;wt[x.ward]=wt[x.ward]||{};if(x.rep){cnt[k]=(cnt[k]||0)+1;mx=Math.max(mx,cnt[k]);wr[x.ward]=(wr[x.ward]||0)+1;wt[x.ward][x.c.id]=(wt[x.ward][x.c.id]||0)+1}if(x.reopen)wo[x.ward]=(wo[x.ward]||0)+1});
+ // AI insight
+ let best=null;C.forEach(c=>wards.forEach(w=>{const v=cnt[c.id+'|'+w]||0;if(!best||v>best.v)best={c,w,v}}));
+ const span=Math.max(7,Math.min(win,(MAXT-cur.reduce((a,x)=>Math.min(a,x.t),Infinity))/DAY+1));
+ $('insight').innerHTML=!cur.some(x=>x.c)?'<h3>No complaints matched a root cause</h3><p>Check that the text column mentions the service affected (pipe, road, garbage, power, drain, street light), or widen the time window.</p>':
+  `<h3>✨ AI insight</h3><ul><li><b>${esc(best.w)}</b> accounts for ${Math.round(best.v/Math.max(1,st[best.c.id].rep)*100)}% of ${best.c.name.toLowerCase()} repeats. Fixing it removes about ${Math.round(best.v/span*90)} complaints per quarter.</li>
+  <li>${reo} of ${closed} closed tickets (${closed?Math.round(reo/closed*100):0}%) were followed by the same complaint, so closing the ticket did not fix the problem.</li>
+  <li>${esc(worst.name)} drives ${rep?Math.round(st[worst.id].rep/rep*100):0}% of all repeats and belongs to ${esc(worst.dept)}.</li></ul>`;
+ // KPI cards with sparklines
+ const k=(ic,l,v,d,a)=>`<div class="k"><div class="kt"><span class="ico">${ic}</span>${d}</div><b>${v}</b><span>${l}</span>${a?spark(a):''}</div>`;
+ $('kpis').innerHTML=k('📋','Complaints in window',n,dl(n,pn),wk(()=>1,12))+k('🔁','Repeat rate',Math.round(rate)+'%',dl(rate,prate),wk(x=>x.rep,12))+k('🔓','False closures',reo,dl(reo,pro),wk(x=>x.reopen,12))+
+  k(worst.ic,'Biggest repeat driver','<span style="font-size:19px">'+esc(worst.name)+'</span>','','');
+ // heatmap with totals, legend, tooltips
+ const tot=C.map(c=>wards.reduce((a,w)=>a+(cnt[c.id+'|'+w]||0),0));
+ $('heat').innerHTML=`<table><thead><tr><th><span class="nm">Root cause</span></th>${wards.map(w=>`<th><span class="wf">${esc(w)}</span><span class="ws">${esc(sh(w))}</span></th>`).join('')}<th class="t">Total</th></tr></thead><tbody>`+
+  C.map((c,i)=>`<tr><td data-tip="${esc(c.name)}">${c.ic}<span class="nm"> ${esc(c.name)}</span></td>`+wards.map(w=>{const v=cnt[c.id+'|'+w]||0,f=v/mx;return`<td class="h ${f>.5?'hi':''}" tabindex="0" role="button" data-c="${c.id}" data-w="${esc(w)}" data-tip="${esc(c.name)} in ${esc(w)}: ${v} repeats of ${tc[c.id+'|'+w]||0} complaints" aria-label="${esc(c.name)}, ${esc(w)}, ${v} repeats. Open history" style="background:color-mix(in srgb,var(--hot) ${Math.round(f*88)}%,transparent)">${v||''}</td>`}).join('')+`<td class="t">${tot[i]}</td></tr>`).join('')+
+  `<tr><td class="t"><span class="nm">Total</span><span class="ws">Σ</span></td>${wards.map(w=>`<td class="t">${wr[w]||0}</td>`).join('')}<td class="t">${rep}</td></tr></tbody></table><div class="lg"><span>0</span><i></i><span>${mx} repeats</span></div><div class="ik">${C.map(c=>`<span>${c.ic} ${esc(c.name)}</span>`).join('')}</div>`;
+ // ward leaderboard
+ const wsc=wards.map(w=>({w,s:(wr[w]||0)+2*(wo[w]||0)})).sort((a,b)=>b.s-a.s),ms=Math.max(1,wsc[0]?wsc[0].s:1);
+ $('wards').innerHTML=wsc.slice(0,6).map((o,i)=>{const tp=Object.entries(wt[o.w]||{}).sort((a,b)=>b[1]-a[1])[0],tn=tp?C.find(c=>c.id===tp[0]).name:'none';const r=Math.round(o.s/ms*100);
+  return`<div class="wr" data-tip="Top repeat cause: ${esc(tn)}"><span class="n">${i+1}</span><div><b>${esc(o.w)}</b><div class="bar"><i style="width:${r}%;background:linear-gradient(90deg,var(--am),var(--hot))"></i></div></div><b>${r}</b></div>`}).join('');
+ // trend: smooth area chart
+ const W=Math.max(4,Math.min(17,Math.ceil(win/7))),nw=Array(W).fill(0),rp=Array(W).fill(0);
+ cur.forEach(x=>{const i=Math.floor((MAXT-x.t)/(7*DAY));if(i<W)(x.rep?rp:nw)[W-1-i]++});
+ const top=Math.max(1,...nw,...rp),X=i=>40+i*(540/(W-1)),Y=v=>176-v/top*150,pn2=nw.map((v,i)=>[X(i),Y(v)]),pr2=rp.map((v,i)=>[X(i),Y(v)]),ar=p=>sm(p)+`L${p[W-1][0]},176L${p[0][0]},176Z`,bw=540/(W-1);
+ $('trend').innerHTML=`<svg viewBox="0 0 600 214" width="100%" role="img" aria-label="Weekly new and repeat complaints"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ok);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--ok);stop-opacity:0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hot);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--hot);stop-opacity:0"/></linearGradient></defs>`+
+  [0,.25,.5,.75,1].map(f=>`<line x1="40" x2="580" y1="${Y(top*f)}" y2="${Y(top*f)}" stroke="var(--bd)"/><text x="34" y="${Y(top*f)+4}" font-size="10" text-anchor="end" fill="var(--mu)">${Math.round(top*f)}</text>`).join('')+
+  `<path class="ar" d="${ar(pn2)}" fill="url(#g1)"/><path class="ar" d="${ar(pr2)}" fill="url(#g2)"/><path class="ln" pathLength="1" d="${sm(pn2)}" fill="none" stroke="var(--ok)" stroke-width="3"/><path class="ln" pathLength="1" d="${sm(pr2)}" fill="none" stroke="var(--hot)" stroke-width="3"/>`+
+  nw.map((v,i)=>`<text x="${X(i)}" y="194" font-size="10" text-anchor="middle" fill="var(--mu)">${i-W+1||'now'}</text><rect x="${X(i)-bw/2}" y="10" width="${bw}" height="170" fill="transparent" tabindex="0" data-tip="${i-W+1||'This'} week: ${v} new, ${rp[i]} repeat" aria-label="Week ${i-W+1}: ${v} new, ${rp[i]} repeat"/>`).join('')+`<text x="310" y="210" font-size="11" text-anchor="middle" fill="var(--mu)">Weeks ago</text></svg>`;
+ // root-cause cards: ring gauge, progress, fix callout
+ $('cg').innerHTML=ranked.map(c=>{const s=st[c.id],r=s.n?Math.round(s.rep/s.n*100):0;
+  return`<article class="cc"><div class="cht"><svg class="ring" viewBox="0 0 64 64" role="img" aria-label="${r}% repeat rate"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--bd)" stroke-width="7"/><circle class="rg" cx="32" cy="32" r="26" fill="none" stroke="var(--hot)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${r*1.634} 163.4" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${r}%</text></svg><div><span class="dept">${c.ic} ${esc(c.dept)}</span><h3 style="margin-top:6px">${esc(c.name)}</h3></div></div>
+  <div class="bar" style="margin-top:12px"><i style="width:${r}%;background:var(--hot)"></i></div><span class="tag">${s.n} complaints</span><span class="tag">${s.rep} repeats</span><span class="tag">${s.reo} false closures</span><span class="tag">Worst: ${esc(s.top)}</span>
+  <p class="legend" style="margin:10px 0 0"><b>Likely root cause:</b> ${esc(c.root)}</p><div class="fix"><b>Recommended fix:</b> ${esc(c.fix)}<small>Owner: ${esc(c.dept)} · Track: ${esc(c.kpi)}</small></div></article>`}).join('');
+ buildSim(st);
+ // impact numbers (best-plan = top 3 causes at 80%)
+ tw($('i1'),rate,v=>Math.round(v)+'%');tw($('i2'),reo);tw($('i3'),ranked.slice(0,3).reduce((a,c)=>a+st[c.id].rep*.8,0));
+}
+/* ===== Impact simulator ===== */
+function buildSim(st){lastSt=st;$('simsl').innerHTML=C.map(c=>`<div class="sl"><label for="e_${c.id}">${c.ic} ${esc(c.name)}<br><span class="legend">${st[c.id].rep} repeats</span></label><input type="range" id="e_${c.id}" min="0" max="100" value="${eff[c.id]||0}" data-c="${c.id}"><b id="v_${c.id}">${eff[c.id]||0}%</b></div>`).join('');simCalc()}
+function simCalc(){let tot=0,pre=0;C.forEach(c=>{const s=lastSt[c.id];tot+=s.rep;pre+=s.rep*(eff[c.id]||0)/100});
+ tw($('s1'),pre);tw($('s2'),pre*HRS_PER_REPEAT);tw($('s3'),pre*COST_PER_REPEAT,v=>'₹'+Math.round(v).toLocaleString('en-IN'));
+ $('bB').style.width='100%';$('bA').style.width=(tot?(tot-pre)/tot*100:0)+'%';$('nB').textContent=tot;$('nA').textContent=Math.round(tot-pre)}
+$('simsl').addEventListener('input',e=>{const id=e.target.dataset.c;if(!id)return;eff[id]=+e.target.value;$('v_'+id).textContent=e.target.value+'%';simCalc()});
+$('best').onclick=()=>{eff={};C.slice().sort((a,b)=>lastSt[b.id].rep-lastSt[a.id].rep).slice(0,3).forEach(c=>eff[c.id]=80);buildSim(lastSt)};
+$('p0').onclick=()=>{eff={};buildSim(lastSt)};
+/* ===== Complaint checker ===== */
+function check(){const t=$('nt').value.trim(),w=$('nw').value,o=$('ver');
+ if(!t){o.innerHTML='<div class="vd">Enter a complaint to check.</div>';return}
+ const r=sc(t),c=r.c;if(!c){o.innerHTML='<div class="vd"><b>No root cause matched.</b> Mention the asset or service affected (pipe, road, garbage, power, drain, street light).</div>';return}
+ const h=ALL.filter(x=>x.c===c&&x.ward===w).sort((a,b)=>b.t-a.t),rc=h.filter(x=>MAXT-x.t<=60*DAY),bad=rc.length>=2,conf=Math.round(r.s/r.sum*100*Math.min(1,.55+.15*r.s)),s=stats()[c.id];
+ o.innerHTML=`<div class="vd ${bad?'bad':'good'}"><div class="ban">${bad?'⚠ Closing the ticket is NOT enough':'✓ First occurrence'}</div>
+ <p style="margin:8px 0"><span class="dept">${c.ic} ${esc(c.name)}</span> <span class="legend">Owner: ${esc(c.dept)}</span></p>
+ <div class="ba" style="grid-template-columns:110px 1fr 44px"><span>Confidence</span><div class="bar"><i style="width:${conf}%;background:var(--am)"></i></div><b>${conf}%</b></div>
+ <p>${esc(w)} has ${h.length} earlier complaints of this type, ${rc.length} in the last 60 days. Citywide repeat rate for this cause: ${s.n?Math.round(s.rep/s.n*100):0}%.</p>
+ <div class="tl">${h.slice(0,8).map(x=>`<span class="dot ${x.reopen?'x':x.rep?'r':''}" data-tip="${esc(x.text)}">${x.date.slice(5)}</span>`).join('')}</div>
+ ${bad?`<div class="fix"><b>Escalate to ${esc(c.dept)}:</b> ${esc(c.fix)}</div>`:'<p>Resolve it normally and re-check the area in 30 days.</p>'}</div>`}
+function ex(i){$('nt').value=EX[i];const c=classify(EX[i]);rows=ALL;$('nw').value=stats()[c.id].top;check()}
+$('check').onclick=check;
+$('add').onclick=()=>{const t=$('nt').value.trim();if(!t)return;ALL.push({date:new Date(MAXT).toISOString().slice(0,10),ward:$('nw').value,text:t,status:'Open',days:null});rows=ALL;render();check()};
+/* ===== CSV upload ===== */
+function parseCSV(s,dl=','){s=s.replace(/^\uFEFF/,'');const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const ch=s[i];
+ if(q){if(ch=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}else if(ch=='"')q=true;else if(ch===dl){row.push(f);f=''}
+ else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&s[i+1]=='\n')i++;row.push(f);f='';if(row.length>1||row[0])out.push(row);row=[]}else f+=ch}
+ if(f||row.length){row.push(f);out.push(row)}return out}
+/* Tolerant loader: handles BOM, comma/semicolon/tab files, header aliases, DD/MM/YYYY dates, status words */
+const AL={date:['date','created','created on','complaint date','registered'],ward:['ward','area','zone','location','locality'],text:['text','complaint','description','grievance','details','message'],status:['status','state'],days:['days','days to resolve','resolution days','tat']},MAXROWS=20000;
+function isoDate(s){s=String(s||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+ const m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+ if(m){let a=+m[1],b=+m[2];if(b>12&&a<=12)[a,b]=[b,a];return a>31||b>12||a<1||b<1?null:`${m[3]}-${String(b).padStart(2,'0')}-${String(a).padStart(2,'0')}`}
+ const t=new Date(s);return isNaN(t)?null:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
+function loadCSV(text,name){
+ const first=text.replace(/^\uFEFF/,'').split(/\r?\n/)[0]||'',cnt=c=>first.split(c).length,dl=[',',';','\t'].sort((a,b)=>cnt(b)-cnt(a))[0],d=parseCSV(text,dl);
+ if(d.length<2)throw new Error('The file has no data rows.');
+ const h=d[0].map(x=>x.trim().toLowerCase()),col={};for(const k in AL)col[k]=h.findIndex(x=>AL[k].includes(x));
+ const miss=['date','ward','text'].filter(k=>col[k]<0);if(miss.length)throw new Error('Missing column(s): '+miss.join(', ')+'. Found: '+h.join(', ')+'.');
+ let bad=0;const nr=[],body=d.slice(1,MAXROWS+1);
+ body.forEach(x=>{const t=(x[col.text]||'').trim(),dt=isoDate(x[col.date]);if(!t||!dt||isNaN(Date.parse(dt))){bad++;return}
+  const cl=col.status>=0?/clos|resolv|done|complete/i.test(x[col.status]||''):true,dy=col.days>=0?parseFloat(x[col.days]):NaN;
+  nr.push({date:dt,ward:(x[col.ward]||'').trim()||'Unknown',text:t,status:cl?'Closed':'Open',days:cl&&!isNaN(dy)?dy:null})});
+ if(!nr.length)throw new Error('No valid rows. Each row needs a date, ward and complaint text.');
+ rows=nr;eff={};render();const m=ALL.filter(x=>x.c).length;
+ $('msg').textContent=`Loaded ${nr.length} complaints from ${name}. ${m} matched a root cause${nr.length-m?`, ${nr.length-m} did not`:''}${bad?`; ${bad} rows skipped (missing or invalid date or text)`:''}${d.length-1>MAXROWS?`; only the first ${MAXROWS} rows were used`:''}.`}
+function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{loadCSV(String(r.result),f.name)}catch(err){$('msg').textContent='Could not read file: '+err.message}};r.onerror=()=>{$('msg').textContent='Could not read that file.'};r.readAsText(f)}
+$('csv').addEventListener('change',e=>{pick(e.target.files[0]);e.target.value=''});
+$('data').addEventListener('dragover',e=>{e.preventDefault();$('dz').classList.add('over')});$('data').addEventListener('dragleave',()=>$('dz').classList.remove('over'));
+$('data').addEventListener('drop',e=>{e.preventDefault();$('dz').classList.remove('over');pick(e.dataTransfer.files[0])});
+$('reset').onclick=()=>{rows=sample();eff={};render();$('msg').textContent='Sample data reloaded.'};
+/* ===== Data studio: dataset health card and preview table ===== */
+function health(){const n=ALL.length,m=ALL.filter(x=>x.c).length,mn=ALL.reduce((a,x)=>Math.min(a,x.t),Infinity),f=t=>new Date(t).toISOString().slice(0,10),p=n?Math.round(m/n*100):0;
+ $('hs').innerHTML=[['Rows',n.toLocaleString('en-IN')],['Wards',new Set(ALL.map(x=>x.ward)).size],['Matched',p+'%'],['From',f(mn)],['To',f(MAXT)],['Repeats',Math.round(ALL.filter(x=>x.rep).length/Math.max(1,n)*100)+'%']].map(a=>`<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('');
+ $('hq').style.width=p+'%';$('hqt').textContent=p>=80?'Great: most complaints name the affected service.':p>=50?'Fair: some complaints are too vague to classify.':'Low: mention the service affected (pipe, road, garbage, power, drain, street light).';
+ $('pv').innerHTML='<table><thead><tr><th>Date</th><th>Ward</th><th>Complaint</th><th>Status</th><th>Detected root cause</th></tr></thead><tbody>'+ALL.slice(0,6).map(x=>`<tr><td>${x.date}</td><td>${esc(x.ward)}</td><td>${esc(x.text.slice(0,60))}</td><td>${x.status}</td><td>${x.c?`<span class="dept">${x.c.ic} ${esc(x.c.dept)}</span>`:'<span class="tag">Unmatched</span>'}</td></tr>`).join('')+'</tbody></table>'}
+$('paste').onclick=()=>{try{loadCSV($('pt').value,'pasted text')}catch(err){$('msg').textContent='Could not read data: '+err.message}};
+/* ===== Drawer with timeline (heatmap drill-down) ===== */
+let lf;function drill(cid,w){const c=C.find(x=>x.id===cid),m=ALL.filter(x=>x.c===c&&x.ward===w).sort((a,b)=>a.t-b.t);
+ $('dbody').innerHTML=`<h3 style="margin-top:14px">${c.ic} ${esc(c.name)}<br><small style="font:500 15px var(--fb);color:var(--mu)">${esc(w)}</small></h3><p class="legend">${m.length} complaints, ${m.filter(x=>x.rep).length} repeats, ${m.filter(x=>x.reopen).length} came back after the ticket was closed.</p><ol>`+
+  m.map(x=>`<li class="${x.reopen?'x':x.rep?'r':''}"><b>${x.date}</b> ${x.status==='Closed'?'closed in '+x.days+' days':'still open'} ${x.reopen?'<em>false closure</em>':x.rep?'<em>repeat</em>':''}<br><span class="legend">${esc(x.text)}</span></li>`).join('')+`</ol><div class="fix"><b>Do this here:</b> ${esc(c.fix)}<small>Owner: ${esc(c.dept)}</small></div>`;
+ lf=document.activeElement;$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('dclose').focus()}
+function closeD(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');lf&&lf.focus()}
+$('dclose').onclick=closeD;
+const hm=e=>{const t=e.target.closest('td[data-c]');if(t)drill(t.dataset.c,t.dataset.w)};
+$('heat').addEventListener('click',hm);$('heat').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hm(e)}});
+/* ===== Tooltip (mouse, touch and keyboard focus) ===== */
+const tip=$('tip');function showTip(el,x,y){tip.textContent=el.dataset.tip;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x+12))+'px';tip.style.top=(y+16)+'px'}
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');t?showTip(t,e.clientX,e.clientY):tip.style.opacity=0});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();showTip(t,r.left,r.bottom)}});
+document.addEventListener('focusout',()=>tip.style.opacity=0);
+/* ===== Guided demo mode: 5 spotlight steps ===== */
+const D=[['#insight','1. AI insight','The tool turns thousands of rows into three plain-English findings a department head can act on.'],['#heatp','2. Hotspots','Darker cells are places where the same problem keeps returning. Click one to see its full history.'],['#trendp','3. Trend','New complaints versus repeats over time. Repeats are the avoidable work.'],['#simp','4. Impact simulator','Drag a slider or press “Apply best fix plan” to see repeats, hours and rupees saved.'],['#checkp','5. Complaint checker','A new complaint is matched to its root cause and ward history. It says when closing the ticket is not enough.']];
+let di=0,sp=null;function step(i){di=i;if(sp)sp.classList.remove('spot');sp=document.querySelector(D[i][0]);sp.classList.add('spot');sp.scrollIntoView({block:innerWidth<760?'start':'center'});$('dt').textContent=D[i][1];$('dx').textContent=D[i][2];$('dp').disabled=!i;$('dn').textContent=i==D.length-1?'Finish':'Next';$('demo').hidden=false}
+function endDemo(){if(sp)sp.classList.remove('spot');sp=null;$('demo').hidden=true}
+$('demoBtn').onclick=()=>step(0);$('dp').onclick=()=>step(di-1);$('dn').onclick=()=>di==D.length-1?endDemo():step(di+1);$('dc').onclick=endDemo;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){endDemo();closeD()}});
+/* ===== Misc: window slider, theme, export, scroll reveal ===== */
+$('win').addEventListener('input',e=>{win=+e.target.value;$('winv').textContent=win;rows=ALL;render()});
+$('theme').onclick=()=>{const d=document.documentElement;d.setAttribute('data-theme',d.getAttribute('data-theme')==='dark'?'light':'dark')};
+$('exp').onclick=()=>window.print();
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('.k,.cc,.steps>div,.im>div,.wr').forEach((c,i)=>c.style.animationDelay=Math.min(i,8)*70+'ms');setTimeout(()=>e.target.classList.add('done'),1800);io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll('.reveal,#trend').forEach(el=>io?io.observe(el):el.classList.add('in'));
+/* ===== Scroll-spy: highlight the nav link for the section in view ===== */
+const NL=document.querySelector('.links'),links=[...NL.querySelectorAll('a')],secs=links.map(a=>document.querySelector(a.getAttribute('href'))),spyLast=-2;
+let spyAt=-2;
+function spy(){let cur=-1;if(scrollY>200)secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)cur=i});
+ if(cur===spyAt)return;spyAt=cur;links.forEach((a,i)=>{a.classList.toggle('on',i===cur);i===cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+ if(cur>=0)NL.scrollTo({left:links[cur].offsetLeft-NL.clientWidth/2+links[cur].clientWidth/2,behavior:RM?'auto':'smooth'})}
+/* nav: drag with a mouse, and let the vertical wheel scroll it sideways when it overflows */
+(()=>{let d=false,sx=0,sl=0,moved=false;
+ NL.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;d=true;moved=false;sx=e.clientX;sl=NL.scrollLeft});
+ addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-sx;if(Math.abs(dx)>4)moved=true;NL.scrollLeft=sl-dx});
+ addEventListener('pointerup',()=>{d=false});
+ NL.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}},true);
+ NL.addEventListener('wheel',e=>{if(NL.scrollWidth>NL.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){NL.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})})();
+/* mobile: hide the nav while scrolling down, bring it back when scrolling up */
+let ly=0;const NV=document.querySelector('nav'),P=document.createElement('div');P.id='prog';NV.appendChild(P);NV.addEventListener('focusin',()=>NV.classList.remove('hide'));
+addEventListener('scroll',()=>{const y=scrollY;if(innerWidth<760&&y>240&&y-ly>8)NV.classList.add('hide');else if(ly-y>8||y<=240)NV.classList.remove('hide');ly=y;P.style.transform='scaleX('+Math.min(1,y/Math.max(1,document.documentElement.scrollHeight-innerHeight))+')'},{passive:true});
+addEventListener('scroll',spy,{passive:true});
+/* ===== Tap / click ripple, plus a light vibration on touch phones ===== */
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('button,.links a,.k,.cc,.steps>div,.im>div,td.h,.dz,.wr');if(!t||RM)return;
+ const r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,d=document.createElement('span');d.className='rp';
+ d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;t.appendChild(d);setTimeout(()=>d.remove(),700);
+ if(e.pointerType==='touch'&&navigator.vibrate&&t.matches('button,.links a'))navigator.vibrate(8)});
+/* ===== Start ===== */
+rows=sample();render();ex(0);spy();
+</script></body></html>
